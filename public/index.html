@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsFlow — Task &amp; Inventory Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <path d="M14 17.5h7M17.5 14v7"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-title">OpsFlow</span>
+            <span class="brand-sub">Task &amp; Inventory</span>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Workspace views">
+          <button type="button" class="nav-item active" data-view="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="tasks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span>Tasks</span>
+            <span class="nav-badge" id="nav-tasks-count">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="inventory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            <span>Inventory</span>
+            <span class="nav-badge" id="nav-inventory-count">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-section-label">Quick Actions</div>
+        <div class="quick-actions">
+          <button type="button" class="quick-btn" id="side-new-task-btn">+ Create Task</button>
+          <button type="button" class="quick-btn" id="side-new-item-btn">+ Add Stock Item</button>
+          <button type="button" class="quick-btn" id="export-csv-btn">Export Inventory CSV</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sync-pill" id="sync-pill">
+          <span class="sync-dot"></span>
+          <span id="sync-label">Express API Connected</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay hidden" id="sidebar-overlay"></div>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="menu-toggle-btn" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Operations Overview</h1>
+            <p class="page-subtitle" id="page-subtitle">Real-time task progress and stock health</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <label class="search-box" aria-label="Search tasks and inventory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="global-search" placeholder="Search tasks, SKUs, items..." />
+          </label>
+
+          <button type="button" class="icon-btn" id="theme-toggle-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="btn-secondary" id="top-new-item-btn">+ Add Item</button>
+          <button type="button" class="btn-primary" id="top-new-task-btn">+ New Task</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ================= KPI SUMMARY STRIP ================= -->
+        <section class="kpi-grid" aria-label="Key metrics">
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Task Completion</span>
+              <span class="kpi-icon indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpi-completion">0%</div>
+            <div class="kpi-progress">
+              <div class="kpi-progress-bar" id="kpi-completion-bar" style="width: 0%"></div>
+            </div>
+            <span class="kpi-meta" id="kpi-tasks-meta">0 of 0 tasks completed</span>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Active &amp; High Priority</span>
+              <span class="kpi-icon amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpi-pending">0</div>
+            <span class="kpi-meta" id="kpi-priority-meta">0 high-priority open</span>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Inventory Value</span>
+              <span class="kpi-icon emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpi-value">$0.00</div>
+            <span class="kpi-meta" id="kpi-units-meta">0 units across 0 SKUs</span>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Stock Alerts</span>
+              <span class="kpi-icon rose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpi-alerts">0</div>
+            <span class="kpi-meta" id="kpi-alerts-meta">0 low stock &middot; 0 out of stock</span>
+          </article>
+        </section>
+
+        <!-- ================= VIEW: OVERVIEW ================= -->
+        <section class="view-section" id="view-overview">
+          <div class="overview-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Priority Tasks</h2>
+                  <p>Check off tasks or jump to full workspace</p>
+                </div>
+                <button type="button" class="link-btn" data-jump="tasks">View all &rarr;</button>
+              </div>
+              <div class="task-list compact" id="overview-tasks-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Stock Health &amp; Alerts</h2>
+                  <p>Quickly replenish low or out-of-stock SKUs</p>
+                </div>
+                <button type="button" class="link-btn" data-jump="inventory">Manage all &rarr;</button>
+              </div>
+              <div class="alert-list" id="overview-inventory-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: TASKS ================= -->
+        <section class="view-section hidden" id="view-tasks">
+          <div class="panel">
+            <div class="panel-header wrap">
+              <div class="filter-pills" id="task-status-filters">
+                <button type="button" class="pill active" data-status="all">All Tasks</button>
+                <button type="button" class="pill" data-status="todo">To Do</button>
+                <button type="button" class="pill" data-status="in-progress">In Progress</button>
+                <button type="button" class="pill" data-status="completed">Completed</button>
+              </div>
+
+              <div class="toolbar-right">
+                <select id="task-priority-filter" class="select-input" aria-label="Filter by priority">
+                  <option value="all">All Priorities</option>
+                  <option value="high">High Priority</option>
+                  <option value="medium">Medium Priority</option>
+                  <option value="low">Low Priority</option>
+                </select>
+                <button type="button" class="btn-primary btn-sm" id="tasks-add-btn">+ New Task</button>
+              </div>
+            </div>
+
+            <div class="task-list" id="tasks-list"></div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: INVENTORY ================= -->
+        <section class="view-section hidden" id="view-inventory">
+          <div class="panel">
+            <div class="panel-header wrap">
+              <div class="filter-pills" id="inventory-status-filters">
+                <button type="button" class="pill active" data-stock="all">All Items</button>
+                <button type="button" class="pill" data-stock="healthy">In Stock</button>
+                <button type="button" class="pill" data-stock="low">Low Stock</button>
+                <button type="button" class="pill" data-stock="out">Out of Stock</button>
+              </div>
+
+              <div class="toolbar-right">
+                <select id="inventory-category-filter" class="select-input" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                </select>
+                <button type="button" class="btn-primary btn-sm" id="inventory-add-btn">+ Add Item</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="inventory-table">
+                <thead>
+                  <tr>
+                    <th>Item / SKU</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Stock Qty</th>
+                    <th>Status</th>
+                    <th>Unit Price</th>
+                    <th>Total Value</th>
+                    <th class="align-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= TASK MODAL ================= -->
+  <div class="modal-backdrop hidden" id="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="task-modal-title">Create New Task</h3>
+        <button type="button" class="modal-close" data-close-modal="task-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="task-form" class="modal-form">
+        <input type="hidden" id="task-id" />
+
+        <div class="field">
+          <label for="task-title">Task Title *</label>
+          <input type="text" id="task-title" placeholder="e.g. Restock warehouse barcode labels" required />
+        </div>
+
+        <div class="field">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" rows="3" placeholder="Add context, notes, or checklist details..."></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="task-assignee">Assignee</label>
+            <input type="text" id="task-assignee" placeholder="e.g. Usama Hassan" />
+          </div>
+          <div class="field">
+            <label for="task-due">Due Date</label>
+            <input type="date" id="task-due" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="task-status">Status</label>
+            <select id="task-status">
+              <option value="todo" selected>To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="task-modal">Cancel</button>
+          <button type="submit" class="btn-primary" id="task-submit-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= INVENTORY MODAL ================= -->
+  <div class="modal-backdrop hidden" id="inventory-modal" role="dialog" aria-modal="true" aria-labelledby="inventory-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="inventory-modal-title">Add Inventory Item</h3>
+        <button type="button" class="modal-close" data-close-modal="inventory-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="inventory-form" class="modal-form">
+        <input type="hidden" id="item-id" />
+
+        <div class="field-row">
+          <div class="field">
+            <label for="item-name">Item Name *</label>
+            <input type="text" id="item-name" placeholder="e.g. Mechanical Keyboard" required />
+          </div>
+          <div class="field">
+            <label for="item-sku">SKU (auto if blank)</label>
+            <input type="text" id="item-sku" placeholder="e.g. ELC-1042" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="item-category">Category</label>
+            <input type="text" id="item-category" list="category-suggestions" placeholder="e.g. Electronics" />
+            <datalist id="category-suggestions">
+              <option value="Electronics"></option>
+              <option value="Furniture"></option>
+              <option value="Supplies"></option>
+              <option value="Accessories"></option>
+              <option value="Hardware"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="item-location">Shelf / Location</label>
+            <input type="text" id="item-location" placeholder="e.g. Aisle A-02" />
+          </div>
+        </div>
+
+        <div class="field-row three">
+          <div class="field">
+            <label for="item-qty">Quantity</label>
+            <input type="number" id="item-qty" min="0" value="10" required />
+          </div>
+          <div class="field">
+            <label for="item-min">Min Stock Alert</label>
+            <input type="number" id="item-min" min="0" value="5" required />
+          </div>
+          <div class="field">
+            <label for="item-price">Unit Price ($)</label>
+            <input type="number" id="item-price" min="0" step="0.01" value="0.00" required />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="inventory-modal">Cancel</button>
+          <button type="submit" class="btn-primary" id="item-submit-btn">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

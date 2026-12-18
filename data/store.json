@@ -1,0 +1,111 @@
+{
+  "tasks": [
+    {
+      "id": "tsk-3b7f34",
+      "title": "buy car",
+      "description": "anyhow",
+      "assignee": "Usama Hassan",
+      "priority": "medium",
+      "status": "todo",
+      "dueDate": "2003-08-23",
+      "createdAt": "2026-12-18T09:20:25.729Z"
+    },
+    {
+      "id": "tsk-101",
+      "title": "Audit Q4 warehouse stock levels",
+      "description": "Verify physical stock counts against system quantities for all high-turnover electronics.",
+      "assignee": "Usama Hassan",
+      "priority": "high",
+      "status": "in-progress",
+      "dueDate": "2026-12-20",
+      "createdAt": "2026-12-14T09:00:00.000Z"
+    },
+    {
+      "id": "tsk-102",
+      "title": "Restock USB-C docking stations",
+      "description": "Place reorder with primary hardware supplier before stock hits zero.",
+      "assignee": "Usama Hassan",
+      "priority": "high",
+      "status": "todo",
+      "dueDate": "2026-12-19",
+      "createdAt": "2026-12-15T10:30:00.000Z"
+    },
+    {
+      "id": "tsk-103",
+      "title": "Prepare monthly supplier invoice report",
+      "description": "Export December inventory valuation and attach purchase receipts.",
+      "assignee": "Amina Bello",
+      "priority": "medium",
+      "status": "todo",
+      "dueDate": "2026-12-23",
+      "createdAt": "2026-12-15T14:15:00.000Z"
+    },
+    {
+      "id": "tsk-104",
+      "title": "Label incoming ergonomic chair shipment",
+      "description": "Apply SKU barcodes and assign aisle B-04 shelving locations.",
+      "assignee": "David Okafor",
+      "priority": "low",
+      "status": "completed",
+      "dueDate": "2026-12-16",
+      "createdAt": "2026-12-12T08:00:00.000Z"
+    }
+  ],
+  "inventory": [
+    {
+      "id": "inv-201",
+      "sku": "ELC-1042",
+      "name": "Mechanical Wireless Keyboard",
+      "category": "Electronics",
+      "quantity": 28,
+      "minStock": 10,
+      "unitPrice": 89.99,
+      "location": "Aisle A-02",
+      "updatedAt": "2026-12-16T11:00:00.000Z"
+    },
+    {
+      "id": "inv-202",
+      "sku": "ELC-1088",
+      "name": "USB-C Multiport Docking Station",
+      "category": "Electronics",
+      "quantity": 4,
+      "minStock": 10,
+      "unitPrice": 64.5,
+      "location": "Aisle A-05",
+      "updatedAt": "2026-12-16T12:20:00.000Z"
+    },
+    {
+      "id": "inv-203",
+      "sku": "FRN-3011",
+      "name": "Ergonomic Mesh Office Chair",
+      "category": "Furniture",
+      "quantity": 14,
+      "minStock": 5,
+      "unitPrice": 249,
+      "location": "Aisle B-04",
+      "updatedAt": "2026-12-15T16:40:00.000Z"
+    },
+    {
+      "id": "inv-204",
+      "sku": "SUP-4020",
+      "name": "Thermal Shipping Labels (500pk)",
+      "category": "Supplies",
+      "quantity": 0,
+      "minStock": 15,
+      "unitPrice": 18,
+      "location": "Aisle C-01",
+      "updatedAt": "2026-12-17T08:15:00.000Z"
+    },
+    {
+      "id": "inv-205",
+      "sku": "ACC-2095",
+      "name": "27-inch 4K IPS Monitor Stand",
+      "category": "Accessories",
+      "quantity": 19,
+      "minStock": 8,
+      "unitPrice": 54,
+      "location": "Aisle B-01",
+      "updatedAt": "2026-12-17T09:05:00.000Z"
+    }
+  ]
+}
